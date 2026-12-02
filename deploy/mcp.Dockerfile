@@ -7,7 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2
 # arduino-cli + the AVR, Teensy and ESP32 cores (only the ESP32 and C3 chip libraries are kept, to fit the server's disk) and common libraries: every generated sketch is
 # compiled before the guide is shown (bench/sketch.py), one compile at a time. Keep the library list in step with the ones the planner may use.
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
-    && curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_1.2.2_Linux_64bit.tar.gz | tar -xz -C /usr/local/bin arduino-cli \
+    && case "$(dpkg --print-architecture)" in arm64) ACLI=Linux_ARM64 ;; *) ACLI=Linux_64bit ;; esac \
+    && curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_1.2.2_${ACLI}.tar.gz | tar -xz -C /usr/local/bin arduino-cli \
     && arduino-cli config init \
     && arduino-cli config add board_manager.additional_urls https://www.pjrc.com/teensy/package_teensy_index.json \
        https://espressif.github.io/arduino-esp32/package_esp32_index.json \
